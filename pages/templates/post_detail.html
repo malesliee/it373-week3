@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ post.title }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="card">
+        <div class="card-head">
+            <h1>{{ post.title }}</h1>
+            <time>{{ post.created_at|date:"M d, Y" }}</time>
+        </div>
+
+        <p id="post-content">{{ post.body }}</p>
+        <button id="toggle-btn" class="btn small">Show Less</button>
+
+        <div class="comments">
+            <h4>Comments ({{ post.comments.count }})</h4>
+            <ul>
+                {% for comment in post.comments.all %}
+                    <li><strong>{{ comment.author }}:</strong> {{ comment.text }} | {{ comment.created_at|timesince }} ago.</li>
+                {% empty %}
+                    <li>No comments yet.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+
+<script>
+const postContent = document.getElementById('post-content');
+const toggleBtn = document.getElementById('toggle-btn');
+
+let fullText = postContent.innerText;
+let truncated = fullText.split(' ').slice(0, 30).join(' ') + '...';
+let isTruncated = false;
+
+postContent.innerText = fullText; // full by default
+toggleBtn.addEventListener('click', () => {
+    if(isTruncated){
+        postContent.innerText = fullText;
+        toggleBtn.innerText = 'Show Less';
+    } else {
+        postContent.innerText = truncated;
+        toggleBtn.innerText = 'Read More';
+    }
+    isTruncated = !isTruncated;
+});
+</script>
+{% endblock %}

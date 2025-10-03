@@ -1,24 +1,42 @@
 {% extends 'base.html' %}
+
 {% block title %}{{ title }}{% endblock %}
+
 {% block content %}
- <h1>Posts ({{ posts.count }})</h1>
- {% for post in posts %}
-    <article>
-        <h3>{{ post.title }}</h3>
-        <span><small>Posted on {{ post.created_at|timesince }} ago.</small></span>
-        <p>{{ post.body }}</p>
-        <h4>Comments ({{ post.comments.count }})</h4>
-        <ul>
-            {% for comment in post.comments.all %}
-               <li><strong>{{ comment.author }}:</strong> {{ comment.text }} | {{ comment.created_at|timesince}} ago.</li>
-            {% empty %}
-               <li>No comment yet.</li>
-            {% endfor %}
-        </ul>
-        
-    </article>
-    <hr>
- {% empty %}
-    <p>No post yet.</p>
- {% endfor %}
+<div class="container">
+    <div class="section-head">
+        <h2 class="title">{{ title }}</h2>
+    </div>
+
+    <div class="grid">
+        {% for post in posts %}
+        <div class="card">
+            <div class="card-head">
+                <h3>{{ post.title }}</h3>
+                <time>{{ post.created_at|date:"M d, Y" }}</time>
+            </div>
+
+            <p>{{ post.body|truncatewords:30 }}</p>
+
+            <div class="card-footer">
+                <a href="{% url 'post_detail' post.id %}" class="btn small">Read More</a>
+            </div>
+
+            <div class="comments">
+                {% if post.comments.count > 0 %}
+                <ul>
+                    <li>
+                        <strong>{{ post.comments.all.0.author }}:</strong>
+                        {{ post.comments.all.0.text|truncatewords:15 }} | 
+                        {{ post.comments.all.0.created_at|timesince }} ago.
+                    </li>
+                </ul>
+                {% endif %}
+            </div>
+        </div>
+        {% empty %}
+        <p>No posts yet.</p>
+        {% endfor %}
+    </div>
+</div>
 {% endblock %}

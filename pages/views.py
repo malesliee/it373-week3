@@ -1,5 +1,6 @@
 from django.shortcuts import render
 from pages.models import Post
+from django.shortcuts import get_object_or_404
 
 # Create your views here.
 def home(request):
@@ -31,3 +32,11 @@ def post_list(request):
         'title': 'Posts',
     }
     return render(request, 'post_list.html', context)
+
+def post_detail(request, id):
+    post = get_object_or_404(Post, id=id)
+    context = {
+        'post': post,
+        'title': post.title,
+    }
+    return render(request, 'post_detail.html', context)
